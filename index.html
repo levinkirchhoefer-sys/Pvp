@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>PvP Arena 1v1</title>
+<style>
+body { font-family:sans-serif; background:#222; color:#fff; text-align:center; }
+.arena { border:2px solid #fff; width:600px; margin:20px auto; padding:20px; }
+button { margin:5px; padding:10px 20px; font-size:16px; }
+.stats { margin:10px 0; }
+</style>
+</head>
+<body>
+<h1>PvP Arena 1v1</h1>
+<div class="arena">
+  <h2>Spieler 1</h2>
+  <div class="stats" id="player1Stats"></div>
+  <button onclick="attack('p1','p2')">Schwert/Axt angreifen</button>
+  <button onclick="useItem('p1','gold')">Goldapfel</button>
+  <button onclick="useItem('p1','ender')">Enderperle (Teleport)</button>
+  <button onclick="useItem('p1','shield')">Schild aktivieren</button>
+  <button onclick="useItem('p1','water')">Wassereimer</button>
+
+  <h2>Spieler 2</h2>
+  <div class="stats" id="player2Stats"></div>
+  <button onclick="attack('p2','p1')">Schwert/Axt angreifen</button>
+  <button onclick="useItem('p2','gold')">Goldapfel</button>
+  <button onclick="useItem('p2','ender')">Enderperle (Teleport)</button>
+  <button onclick="useItem('p2','shield')">Schild aktivieren</button>
+  <button onclick="useItem('p2','water')">Wassereimer</button>
+</div>
+
+<script>
+class Player {
+  constructor(name) {
+    this.name = name;
+    this.hp = 100;
+    this.gold = 64*2;
+    this.ender = 64*4;
+    this.cobwebs = 64*2;
+    this.dmg = 50;
+    this.armor = 50;
+    this.shield = false;
+    this.water = 3;
+  }
+}
+
+let p1 = new Player("Spieler 1");
+let p2 = new Player("Spieler 2");
+
+function updateStats() {
+  document.getElementById('player1Stats').innerHTML =
+    `HP: ${p1.hp} | Goldäpfel: ${p1.gold} | Enderperlen: ${p1.ender} | Schild: ${p1.shield} | Wasser: ${p1.water}`;
+  document.getElementById('player2Stats').innerHTML =
+    `HP: ${p2.hp} | Goldäpfel: ${p2.gold} | Enderperlen: ${p2.ender} | Schild: ${p2.shield} | Wasser: ${p2.water}`;
+}
+updateStats();
+
+function attack(attacker, target) {
+  let atk = attacker==='p1'? p1 : p2;
+  let def = target==='p1'? p1 : p2;
+
+  let damage = atk.dmg - (def.armor*0.5);
+  if(def.shield) damage *= 0.5; // Schild blockt 50%
+  def.hp -= damage;
+  if(def.hp < 0) def.hp = 0;
+  def.shield = false; // Schild nur für einen Angriff aktiv
+  checkWinner();
+  updateStats();
+}
+
+function useItem(player, item) {
+  let p = player==='p1'? p1 : p2;
+  let op = player==='p1'? p2 : p1;
+
+  switch(item) {
+    case 'gold':
+      if(p.gold>0){ p.hp+=20; if(p.hp>100)p.hp=100; p.gold--; }
+      break;
+    case 'ender':
+      if(p.ender>0){ p.ender--; alert(p.name + " teleportiert sich!"); }
+      break;
+    case 'shield':
+      p.shield=true;
+      break;
+    case 'water':
+      if(p.water>0){ p.water--; alert(op.name + " wird verlangsamt!"); }
+      break;
+  }
+  updateStats();
+}
+
+function checkWinner() {
+  if(p1.hp<=0) { alert("Spieler 2 gewinnt!"); reset(); }
+  if(p2.hp<=0) { alert("Spieler 1 gewinnt!"); reset(); }
+}
+
+function reset() {
+  p1 = new Player("Spieler 1");
+  p2 = new Player("Spieler 2");
+  updateStats();
+}
+</script>
+</body>
+</html>
